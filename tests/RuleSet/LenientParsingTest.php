@@ -151,4 +151,18 @@ final class LenientParsingTest extends TestCase
         $parser = new Parser(file_get_contents($pathToFile), Settings::create()->beStrict());
         $parser->parse();
     }
+    /**
+     * @test
+     */
+    public function trailingSemicolonInBlock(): void
+    {
+        $css = "@media (max-width: 450px) { .sidebar { padding: 0; }; } .sidebar { margin: 0 auto; }";
+        $parser = new Parser($css, Settings::create()->withLenientParsing(true));
+        $result = $parser->parse();
+
+        self::assertSame(
+            "@media (max-width: 450px) {.sidebar {padding: 0;}}\n.sidebar {margin: 0 auto;}",
+            $result->render()
+        );
+    }
 }
