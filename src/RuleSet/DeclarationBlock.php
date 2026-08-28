@@ -57,6 +57,11 @@ class DeclarationBlock implements CSSElement, CSSListItem, Positionable, Declara
         $this->setPosition($lineNumber);
     }
 
+    public function __clone()
+    {
+        $this->ruleSet = clone $this->ruleSet;
+    }
+
     /**
      * @throws UnexpectedTokenException
      * @throws UnexpectedEOFException

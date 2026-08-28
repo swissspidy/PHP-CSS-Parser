@@ -149,6 +149,13 @@ abstract class CSSList implements CSSElement, CSSListItem, Positionable
                 // End of list
                 return null;
             }
+        } elseif ($parserState->comes(';')) {
+            if ($parserState->getSettings()->usesLenientParsing()) {
+                $parserState->consume(1);
+                return false;
+            } else {
+                throw new UnexpectedTokenException('Unexpected ;', ';', 'literal', $parserState->currentLine());
+            }
         } else {
             return DeclarationBlock::parse($parserState, $list) ?? false;
         }

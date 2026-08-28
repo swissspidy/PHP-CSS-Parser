@@ -44,7 +44,7 @@ class Color extends CSSFunction
     private static function parseHexColor(ParserState $parserState): Color
     {
         $parserState->consume('#');
-        $hexValue = $parserState->parseIdentifier(false);
+        $hexValue = $parserState->parseIdentifier(false, false);
         if ($parserState->strlen($hexValue) === 3) {
             $hexValue = $hexValue[0] . $hexValue[0] . $hexValue[1] . $hexValue[1] . $hexValue[2] . $hexValue[2];
         } elseif ($parserState->strlen($hexValue) === 4) {
