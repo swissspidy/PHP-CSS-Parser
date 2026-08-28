@@ -110,12 +110,34 @@ class ParserState
      *
      * @throws UnexpectedTokenException
      */
-    public function parseIdentifier(bool $ignoreCase = true): string
+    public function parseIdentifier(bool $ignoreCase = true, bool $nameStartCodePoint = true): string
     {
         if ($this->isEnd()) {
             throw new UnexpectedEOFException('', '', 'identifier', $this->lineNumber);
         }
-        $result = $this->parseCharacter(true);
+
+        $canParseCharacter = true;
+
+        if ($nameStartCodePoint) {
+            $nameStartCodePointPattern = '[a-zA-Z_]|[\x80-\xFF]';
+            $escapeCodePattern = '\\[^\r\n\f]';
+
+            if (
+                !(
+                    preg_match("/^-([-{$nameStartCodePointPattern}]|{$escapeCodePattern})/isSu", $this->peek(3)) ||
+                    preg_match("/^{$nameStartCodePointPattern}/isSu", $this->peek()) ||
+                    preg_match("/^{$escapeCodePattern}/isS", $this->peek(2))
+                )
+            ) {
+                $canParseCharacter = false;
+            }
+        }
+
+        $result = null;
+        if ($canParseCharacter) {
+            $result = $this->parseCharacter(true);
+        }
+
         if ($result === null) {
             throw new UnexpectedTokenException('', $this->peek(5), 'identifier', $this->lineNumber);
         }
